@@ -1,6 +1,6 @@
 # Not configured here, deliberately:
 #
-#   The recorded responses in `fixtures/` are a recording of another project's
+#   The recorded responses in `recordings/` are a recording of another project's
 #   HTTP replies, not a dependency. Nothing resolves them and nothing has a
 #   version to bump.
 #

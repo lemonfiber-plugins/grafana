@@ -1,189 +1,83 @@
-#:schema https://github.com/lemonfiber/lemonfiber/releases/download/v0.16.0/plugin-manifest.schema.json
-# The template plugin. Copy this repository, replace the service, keep the shape.
+#:schema https://github.com/lemonfiber/lemonfiber/releases/download/v0.19.2/plugin-manifest.schema.json
+# Grafana as the metrics renderer, which the bundle offers and does not ship: Grafana's own
+# image, by digest, with every setting that would reach off the machine turned off in its
+# environment (K1-R1).
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
-#
-# Everything lemonfiber does on a plugin's behalf comes from this file, and it
-# knows nothing about the plugin that is not declared here (ARCH-R83). Nothing in
-# it is executable, and nothing in it can be (F3-R1, F3-R6).
-#
-# The service described here is real, and that is the point. F10-R7 asks for a
-# template that validates and proves *unmodified*, and a template whose proofs
-# are invented teaches an author to invent proofs. Every recording under
-# fixtures/ came off this image at this digest.
 
 schema_version = 1
 
 [plugin]
-id          = "kavita"
-name        = "Kavita"
-version     = "1.0.0"
-description = "Reads comics, manga and ebooks in a browser, and remembers where everybody got to"
-without_it  = "A folder of CBZ and EPUB files, opened one at a time with nothing keeping your place"
-upstream    = "https://github.com/Kareadita/Kavita"
-license     = "GPL-3.0-only"
-forms       = ["library", "full"]
-
-# The two forms that serve a library rather than acquire one. Neither `books`
-# nor `auto` is named: those acquire, and this acquires nothing.
+id          = "grafana"
+name        = "Grafana"
+version     = "0.19.2"
+description = "Draws the household's metrics as dashboards an operator arranges"
+without_it  = "The dashboards the web surface draws, and no others"
+upstream    = "https://github.com/grafana/grafana"
+license     = "AGPL-3.0-only"
+forms       = ["full"]
 
 [[service]]
-id     = "kavita"
-name   = "Kavita"
-image  = "docker.io/jvmilazz0/kavita"
-# What actually runs (F3-R8, ARCH-R95). `tag` is the readable name for this
-# digest and is never resolved.
-digest = "sha256:b9c671586db2a6a688da3cb4b45f1319cca33b01e6e760c8bf3c19d60101bdf2"
-tag    = "0.8.7"
-port   = 5000
-# A household service: the point of it is the tablet on the sofa. The tier is
-# all this may say — the address is lemonfiber's to assign (ARCH-R88), and so is
-# whether it is reachable by name at all (ARCH-R104).
-bind   = "lan"
-# Measured on a warm machine with the image already pulled: it runs its database
-# migrations before it opens its listener, and answered in 11s.
-health = { kind = "http", path = "/api/health", timeout_s = 90 }
+id          = "grafana"
+name        = "Grafana"
+image       = "docker.io/grafana/grafana"
+digest      = "sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64"
+tag         = "13.3.3"
+port        = 3030
+listens     = 3000
+bind        = "lan"
+# Measured on a warm machine with the image pulled: its first start runs every database
+# migration before it opens its listener, and answered in 72s.
+health      = { kind = "http", path = "/api/health", timeout_s = 150 }
 criticality = "enhancing"
+memory_mib  = 200
+reaches     = ""
+asks_for    = "Nothing beyond this machine. Its usage report, update checks, news feed, avatars, feedback links, external snapshots and the plugins it would install from grafana.com are turned off."
+config_path = "/var/lib/grafana"
+user_mode   = "uid"
 
-takes_data  = true
-media_types = ["comics", "books"]
+[service.env]
+GF_SECURITY_ADMIN_PASSWORD            = { secret = "admin-password" }
+GF_ANALYTICS_REPORTING_ENABLED        = "false"
+GF_ANALYTICS_CHECK_FOR_UPDATES        = "false"
+GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false"
+GF_ANALYTICS_FEEDBACK_LINKS_ENABLED   = "false"
+GF_NEWS_NEWS_FEED_ENABLED             = "false"
+GF_PLUGINS_PREINSTALL_DISABLED        = "true"
+GF_SECURITY_DISABLE_GRAVATAR          = "true"
+GF_SNAPSHOTS_EXTERNAL_ENABLED         = "false"
+GF_USERS_ALLOW_SIGN_UP                = "false"
+GF_AUTH_ANONYMOUS_ENABLED             = "false"
 
-# This image has no /config. It keeps its database, its covers and its settings
-# under /kavita/config, and a generated container mounting /config would mount a
-# directory the application never reads — installing cleanly, answering its
-# health probe, and losing everything the moment the container was replaced.
-config_path = "/kavita/config"
-
-# What it can do (F4-R1). A core name comes from lemonfiber's published
-# vocabulary and is demonstrated by the [[claim]] below; a name of this plugin's
-# own is namespaced with the plugin's id (F4-R4) and is inert until something
-# asks for it.
-provides = [
-    "media.serve",
-    "kavita:opds",
-]
-
-# ─── The core capability, and the probes that demonstrate it ─────────────────
-#
-# The vocabulary says what must be shown; this says where to ask it. A claim that
-# left a probe unbound, or bound one with an expectation weaker than the probe
-# permits, is refused naming the probe (ARCH-R109).
-
-[[claim]]
-capability = "media.serve"
-
-[[claim.probe]]
-id      = "guarded"
-request = { method = "GET", path = "/api/library/libraries" }
-expect  = { status = 401 }
-fixture = "fixtures/media-serve-guarded.json"
-
-# `json_array_min = 0` is the assertion "the answer reads as an array", and
-# nothing about how long it is. That is deliberate: this service answers with a
-# list rather than an object, so none of the key-wise constraints can say anything
-# about it — and a probe demanding a *non-empty* list would refuse to install this
-# on the machine of somebody who has not copied their books over yet. What a check
-# may assert about the operator's own data, a probe may not.
-[[claim.probe]]
-id      = "catalogue"
-request = { method = "GET", path = "/api/library/libraries" }
-expect  = { status = 200, json_array_min = 0 }
-fixture = "fixtures/media-serve-catalogue.json"
-
-# A list, and one entry, because wiring is a fact about a service rather than
-# about a plugin (ARCH-R127). A template declaring one service names none in its
-# entry; add `service = "..."` to each the day this declares two, because a
-# hostname left to be inferred is an inference about which one the household
-# reaches.
-[[wiring]]
-# A label in front of the operator's own domain, never an address — and a word
-# the household would go there for rather than the name of the software.
-hostname        = "reader"
-dashboard_group = "Library"
-
-[requires]
-capabilities = ["service.add", "service.health.http", "doctor.contribute"]
-
-# ─── Proofs ──────────────────────────────────────────────────────────────────
-#
-# What must hold before this is installed. Every one asserts a body: a status is
-# a claim about the network path and not about the service, because Docker
-# publishes a port by putting a proxy in front of it and that proxy accepts a
-# connection before knowing whether anything inside is listening (ARCH-R105).
+[[secret]]
+id     = "admin-password"
+of     = "grafana"
+minted = true
+why    = "The password Grafana's administrator signs in with, so it never starts with the one every Grafana ships"
 
 [[proof]]
-id      = "kavita.serves"
-title   = "Kavita answers on its declared health path"
-fixture = "fixtures/api-health.json"
+id      = "grafana.health"
+service = "grafana"
+title   = "Grafana answers its health with its database and its release"
+fixture = "recordings/grafana/health.json"
 why     = """
-The health probe the manifest declares is what lifecycle waits on, so the first
-proof is that the path in the manifest is a path this image serves. It answers
-`Ok` as plain text rather than JSON, so this asserts the content type and the
-first bytes — which is what asserting a body means where the body is not JSON.
+A port answering is not Grafana. Its health names its database as answering and
+the release it is, which says the pinned image started, ran its migrations and
+is the release this manifest pins.
 """
 request = { method = "GET", path = "/api/health" }
-expect  = { status = 200, content_type = "text/plain", body_starts_with = "Ok" }
+expect  = { status = 200, json = { "/database" = "ok", "/version" = "13.3.3" } }
 
 [[proof]]
-id      = "kavita.status-is-not-an-answer"
-title   = "An unimplemented path answers 200, so a status proves nothing here"
-fixture = "fixtures/api-unimplemented-path.json"
+id      = "grafana.guarded"
+service = "grafana"
+title   = "Grafana shows its organisation to nobody presenting nothing"
+fixture = "recordings/grafana/org-guarded.json"
 why     = """
-Asked for a path it does not implement, this service returns 200 and its
-single-page app. That is not a defect — it is how a client-routed application
-serves deep links — but it means the usual shorthand for "is it up" is worthless
-against this image.
-
-Recording it is what makes the shape of every other proof here reviewable rather
-than folklore, and turns a change in this behaviour into a red proof rather than
-a probe that has quietly gone blind.
+Grafana is reached on the household's network. Its dashboards draw what the
+household's services do, so a Grafana that answered a caller presenting
+nothing, as one with anonymous access on would, would show that to every
+device that can reach it.
 """
-request = { method = "GET", path = "/api/not-a-real-path" }
-expect  = { status = 200, content_type = "text/HTML", json_is_absent = true, body_starts_with = "﻿<!doctype html>" }
-
-# ─── Contributions ───────────────────────────────────────────────────────────
-#
-# A row in a register lemonfiber already runs, never an interpreter of its own
-# (F3-R26). The doctor already runs checks independently, bounds each one, keeps
-# `unverified` distinct from `pass`, and carries a remedy on anything that does
-# not pass. This is another row in that register, attributed to this plugin
-# wherever it appears.
-
-[[contribution]]
-at        = "doctor.check"
-id        = "kavita:settings-guarded"
-title     = "Kavita's server settings are not readable by the household network"
-category  = "network"
-timeout_s = 10
-fixture   = "fixtures/settings-guarded.json"
-why       = """
-This service declares `bind = "lan"` and a hostname, which together put it in
-front of every device on the household network under a name they can remember.
-What makes that safe is Kavita refusing an unauthenticated read of its own
-settings, and nothing else here would notice if it stopped: the health probe
-would still pass and the reader would still work.
-
-The `guarded` probe above asks a version of this question once, at install. This
-asks it every time the doctor runs, which is when it matters — an upgrade, a
-reconfiguration or a reverse proxy in front of it are all ways for a service to
-stop refusing what it used to refuse.
-"""
-request   = { method = "GET", path = "/api/settings" }
-expect    = { status = 401 }
-
-[[contribution]]
-at     = "doctor.remedy"
-id     = "kavita:close-the-settings"
-for    = "kavita:settings-guarded"
-action = "Stop Kavita and check what is in front of it before starting it again"
-why    = """
-Kavita's settings are readable without signing in, which means anything on the
-household network can read them — and on this network that is every phone,
-television and games console in the house.
-"""
-detail = """
-The usual cause is something in front of the service rather than the service
-itself: a reverse proxy configured to strip the Authorization header, or a
-second route to it that lemonfiber did not write. Kavita itself refuses this
-read on a default install.
-"""
+request = { method = "GET", path = "/api/org" }
+expect  = { status = 401 }

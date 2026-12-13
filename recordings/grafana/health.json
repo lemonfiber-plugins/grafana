@@ -1,0 +1,10 @@
+{
+  "recorded_from": "docker.io/grafana/grafana@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64",
+  "note": "Grafana's health, asked of a fresh instance from the pinned image after its first start: its database answering and its release, 13.3.3, so the image started, ran its migrations and is the release the manifest pins.",
+  "request": {"method": "GET", "path": "/api/health"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json; charset=UTF-8"},
+    "json": {"commit": "7d4519f76bb81ccccbce79f9743bb2e2adf6a814", "database": "ok", "version": "13.3.3"}
+  }
+}
