@@ -1,6 +1,6 @@
 {
-  "recorded_from": "docker.io/grafana/grafana@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64",
-  "note": "Grafana's health, asked of a fresh instance from the pinned image after its first start: its database answering and its release, 13.3.3, so the image started, ran its migrations and is the release the manifest pins.",
+  "recorded_from": "ghcr.io/lemonfiber/grafana@sha256:4e8f398109e874c10b812935f252b9a863e21d76b2d9036746976909ac792faa",
+  "note": "Grafana's health, asked of a fresh instance from the pinned image after its first start: its database answering and its release, 13.3.3, so the image started, ran its migrations and carries the Grafana release it is built on.",
   "request": {"method": "GET", "path": "/api/health"},
   "response": {
     "status": 200,

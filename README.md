@@ -8,16 +8,13 @@ ship it. Without it: the dashboards the web surface draws, and no others.
 
 This repository holds Grafana's manifest. Grafana's own image reports usage to Grafana
 Labs, checks grafana.com for its own and its plugins' updates, fetches a news feed and
-avatars, and installs plugins from grafana.com when it starts. The manifest turns each of
-those off in Grafana's environment, with sign-up and anonymous access, so nothing it does
-reaches off the machine. Grafana's administrator signs in with a password lemonfiber mints,
-never with the one every Grafana ships.
-
-The image is Grafana's own, pinned by digest.
-[`lemonfiber-grafana`](https://github.com/lemonfiber/lemonfiber-grafana) builds Grafana with
-the same settings set in the image. `grafana.health` holds the image to answering its
-health with its database and the release pinned, and `grafana.guarded` to showing its
-organisation to nobody presenting nothing.
+avatars, and installs plugins from grafana.com when it starts. The image lemonfiber runs is
+[`lemonfiber-grafana`](https://github.com/lemonfiber/lemonfiber-grafana)'s, which turns each
+of those off, with sign-up and anonymous access, so nothing it does reaches off the
+machine. Grafana's administrator signs in with a password lemonfiber mints, never with the
+one every Grafana ships. `grafana.health` holds the image to answering its health with its
+database and the release it is built on, and `grafana.guarded` to showing its organisation
+to nobody presenting nothing.
 
 ## What is here
 

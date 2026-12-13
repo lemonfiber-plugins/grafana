@@ -1,7 +1,7 @@
 #:schema https://github.com/lemonfiber/lemonfiber/releases/download/v0.19.2/plugin-manifest.schema.json
-# Grafana as the metrics renderer, which the bundle offers and does not ship: Grafana's own
-# image, by digest, with every setting that would reach off the machine turned off in its
-# environment (K1-R1).
+# Grafana as the metrics renderer, which the bundle offers and does not ship. It runs
+# lemonfiber-grafana's image, Grafana with every setting that would reach off the machine
+# turned off in it (K1-R1, OPS-R93).
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
 
@@ -20,9 +20,10 @@ forms       = ["full"]
 [[service]]
 id          = "grafana"
 name        = "Grafana"
-image       = "docker.io/grafana/grafana"
-digest      = "sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64"
-tag         = "13.3.3"
+image       = "ghcr.io/lemonfiber/grafana"
+digest      = "sha256:4e8f398109e874c10b812935f252b9a863e21d76b2d9036746976909ac792faa"
+tag         = "main-fb5a6900011e"
+built_on    = { image = "grafana/grafana", release = "13.3.3" }
 port        = 3030
 listens     = 3000
 bind        = "lan"
@@ -37,17 +38,7 @@ config_path = "/var/lib/grafana"
 user_mode   = "uid"
 
 [service.env]
-GF_SECURITY_ADMIN_PASSWORD            = { secret = "admin-password" }
-GF_ANALYTICS_REPORTING_ENABLED        = "false"
-GF_ANALYTICS_CHECK_FOR_UPDATES        = "false"
-GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES = "false"
-GF_ANALYTICS_FEEDBACK_LINKS_ENABLED   = "false"
-GF_NEWS_NEWS_FEED_ENABLED             = "false"
-GF_PLUGINS_PREINSTALL_DISABLED        = "true"
-GF_SECURITY_DISABLE_GRAVATAR          = "true"
-GF_SNAPSHOTS_EXTERNAL_ENABLED         = "false"
-GF_USERS_ALLOW_SIGN_UP                = "false"
-GF_AUTH_ANONYMOUS_ENABLED             = "false"
+GF_SECURITY_ADMIN_PASSWORD = { secret = "admin-password" }
 
 [[secret]]
 id     = "admin-password"
@@ -63,7 +54,7 @@ fixture = "recordings/grafana/health.json"
 why     = """
 A port answering is not Grafana. Its health names its database as answering and
 the release it is, which says the pinned image started, ran its migrations and
-is the release this manifest pins.
+carries the Grafana release it is built on.
 """
 request = { method = "GET", path = "/api/health" }
 expect  = { status = 200, json = { "/database" = "ok", "/version" = "13.3.3" } }
