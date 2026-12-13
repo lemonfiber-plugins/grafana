@@ -4,9 +4,8 @@
 #
 #   gates     gates / gates
 #   pin-only  pin-only / pin-only
-#   plugin    reader, manifest, proofs, image, reader-tests,
-#             bundled-part / what changed, bundled-part / plugin
-#   codeql    analyze (actions), analyze (python), alerts / alerts
+#   plugin    plugin / what changed, plugin / plugin, plugin / live
+#   codeql    analyze (actions), alerts / alerts
 #   sonar     gate / gate
 #
 # Add a workflow to branch protection and it belongs here in the same change.
