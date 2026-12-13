@@ -1,5 +1,5 @@
 {
-  "recorded_from": "docker.io/grafana/grafana@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64",
+  "recorded_from": "ghcr.io/lemonfiber/grafana@sha256:4e8f398109e874c10b812935f252b9a863e21d76b2d9036746976909ac792faa",
   "note": "Grafana's organisation, asked of a fresh instance from the pinned image by a caller presenting nothing: refused, so sign-up and anonymous access being off leave nothing to read without signing in.",
   "request": {"method": "GET", "path": "/api/org"},
   "response": {

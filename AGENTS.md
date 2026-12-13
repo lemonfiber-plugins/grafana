@@ -16,10 +16,10 @@ Grafana as a first-party lemonfiber plugin, offered as the metrics renderer behi
 ## The rules you cannot break
 
 - **The plugin id is the service's id** (`ARCH-R266`).
-- **Grafana sends nothing off the machine** (`K1-R1`). Its usage report, update checks,
-  news feed, avatars, feedback links, external snapshots and plugin preinstall stay off
-  in the manifest's environment, and sign-up and anonymous access with them.
-  `lemonfiber-grafana`'s image sets the same; a Grafana bump keeps every one off.
+- **Grafana runs `lemonfiber-grafana`'s image** (`OPS-R93`), which sends nothing off the
+  machine (`K1-R1`): its usage report, update checks, news feed, avatars, feedback links,
+  external snapshots, plugin preinstall, sign-up and anonymous access are off in it. Its
+  pin moves by that repository's rolling pull request.
 - **The administrator's password is minted** (`admin-password`). The manifest never
   names one, and no recording holds one.
 - **Every image is pinned by digest.** The tag is the readable name for it and is never
