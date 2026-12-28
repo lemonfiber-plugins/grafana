@@ -1,7 +1,10 @@
-#:schema https://github.com/lemonfiber/lemonfiber/releases/download/v0.19.2/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/7d226b3c59011b85a93a088134563792d9fd22ec/contract/plugin-manifest.schema.json
 # Grafana as the metrics renderer, which the bundle offers and does not ship. It runs
 # lemonfiber-grafana's image, Grafana with every setting that would reach off the machine
-# turned off in it (K1-R1, OPS-R93).
+# turned off in it (K1-R1, OPS-R93), held inside the stack so none could reach out either.
+# The adapter this repository builds speaks lemonfiber's metrics.render contract in front
+# of it, writing the dashboards and the datasource lemonfiber hands it as Grafana's own
+# read-only provisioning.
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
 
@@ -11,7 +14,7 @@ schema_version = 1
 id          = "grafana"
 name        = "Grafana"
 version     = "0.19.2"
-description = "Draws the household's metrics as dashboards an operator arranges"
+description = "Draws what your stack's services measure of themselves, on dashboards you can add your own to"
 without_it  = "The dashboards the web surface draws, and no others"
 upstream    = "https://github.com/grafana/grafana"
 license     = "AGPL-3.0-only"
@@ -31,20 +34,29 @@ bind        = "lan"
 # migration before it opens its listener, and answered in 72s.
 health      = { kind = "http", path = "/api/health", timeout_s = 150 }
 criticality = "enhancing"
-memory_mib  = 200
+memory_mib  = 270
 reaches     = ""
-asks_for    = "Nothing beyond this machine. Its usage report, update checks, news feed, avatars, feedback links, external snapshots and the plugins it would install from grafana.com are turned off."
+asks_for    = "Nothing beyond this machine. Its usage report, update checks, news feed, avatars, feedback links, external snapshots and the plugins it would install from grafana.com are turned off, and it is held inside the stack, so none of them would get out if one were turned on. The numbers it draws are kept by lemonfiber itself, on this machine and outside the stack, so installing it asks you to approve core@grafana: it may then ask lemonfiber for those numbers, with a key that opens nothing else. lemonfiber collects them, and answers Grafana, only while `lemonfiber hosting install metrics` keeps that running, so run it once."
 config_path = "/var/lib/grafana"
 user_mode   = "uid"
+network     = { internal = true }
 
 [service.env]
+GF_PATHS_PROVISIONING      = "/var/lib/grafana/provisioning"
 GF_SECURITY_ADMIN_PASSWORD = { secret = "admin-password" }
+GF_SECURITY_SECRET_KEY     = { secret = "secret-key" }
 
 [[secret]]
 id     = "admin-password"
 of     = "grafana"
 minted = true
-why    = "The password Grafana's administrator signs in with, so it never starts with the one every Grafana ships"
+why    = "The password Grafana's administrator, admin, signs in with, so it never starts with the one every Grafana ships. The adapter in front of it signs in with it too"
+
+[[secret]]
+id     = "secret-key"
+of     = "grafana"
+minted = true
+why    = "What Grafana encrypts the credentials in its database with, the key it reads lemonfiber's metrics with among them, so they are not encrypted with the one every Grafana ships"
 
 [[proof]]
 id      = "grafana.health"
