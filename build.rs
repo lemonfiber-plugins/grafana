@@ -1,14 +1,13 @@
-//! The release and digest of the image the adapter fronts, read from `plugin.toml`, the
-//! one place they are pinned: the service an adapter service fronts, or the plugin's own
-//! where the manifest runs no adapter yet.
+//! The digest of the image the adapter fronts and the Grafana release that image is built
+//! on, read from `plugin.toml`, the one place each is pinned.
 
 use std::error::Error;
 use std::path::Path;
 
-/// The manifest the digest is read from.
+/// The manifest the digest and release are read from.
 const MANIFEST: &str = "plugin.toml";
 
-/// The file the digest is written into, in Cargo's output directory.
+/// The file the digest and release are written into, in Cargo's output directory.
 const WRITTEN: &str = "fronted.rs";
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -21,15 +20,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .flatten()
         .filter_map(toml::Value::as_table)
         .collect();
-    let plugin = manifest
-        .get("plugin")
-        .and_then(|plugin| plugin.get("id"))
-        .and_then(toml::Value::as_str);
     let fronted = services
         .iter()
         .find_map(|service| service.get("fronts").and_then(toml::Value::as_str))
-        .or(plugin)
-        .ok_or("no service of plugin.toml fronts another, and it names no plugin")?;
+        .ok_or("no service of plugin.toml fronts another")?;
     let pinned = services
         .iter()
         .find(|service| service.get("id").and_then(toml::Value::as_str) == Some(fronted))
@@ -39,14 +33,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         .and_then(toml::Value::as_str)
         .ok_or_else(|| format!("plugin.toml pins no digest for {fronted}"))?;
     let release = pinned
-        .get("tag")
+        .get("built_on")
+        .and_then(|built_on| built_on.get("release"))
         .and_then(toml::Value::as_str)
-        .ok_or_else(|| format!("plugin.toml tags no release for {fronted}"))?;
+        .ok_or_else(|| format!("plugin.toml names no release {fronted} is built on"))?;
     let out = std::env::var("OUT_DIR")?;
     std::fs::write(
         Path::new(&out).join(WRITTEN),
         format!(
-            "/// The release of the image the adapter fronts, as `plugin.toml` tags it.\npub const RELEASE: &str = {release:?};\n\n/// The digest of the image that release's recordings were taken from, as `plugin.toml` pins it.\npub const DIGEST: &str = {digest:?};\n"
+            "/// The Grafana release that image is built on, as `plugin.toml` names it.\npub const RELEASE: &str = {release:?};\n\n/// The digest of the image that release's recordings were taken from, as `plugin.toml` pins it.\npub const DIGEST: &str = {digest:?};\n"
         ),
     )?;
     Ok(())
