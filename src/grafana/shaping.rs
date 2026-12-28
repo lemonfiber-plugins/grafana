@@ -27,6 +27,15 @@ const WIDTH: usize = 12;
 /// How many rows a panel takes.
 const HEIGHT: usize = 8;
 
+/// The legend Grafana names a line in by its label's value where one label tells it apart.
+const ONLY_WHAT_DIFFERS: &str = "__auto";
+
+/// What the list beside a panel says of each line: its last value.
+const LAST: &str = "lastNotNull";
+
+/// The column of that list Grafana heads [`LAST`] with, which orders it.
+const LAST_COLUMN: &str = "Last *";
+
 /// The longest identifier Grafana takes for a dashboard.
 const LONGEST: usize = 40;
 
@@ -53,7 +62,7 @@ pub fn identifier(name: &str) -> String {
 }
 
 /// `dashboard` as Grafana draws it: a panel a query, two abreast, each reading the
-/// datasource lemonfiber provisions.
+/// datasource lemonfiber provisions, its lines listed beside it from the lowest last value up.
 #[must_use]
 pub fn drawn(dashboard: &Dashboard) -> Vec<u8> {
     let source = json!({ "type": KIND, "uid": SOURCE });
@@ -78,8 +87,20 @@ pub fn drawn(dashboard: &Dashboard) -> Vec<u8> {
                     "refId": "A",
                     "datasource": source,
                     "expr": panel.query,
+                    "legendFormat": ONLY_WHAT_DIFFERS,
                     "range": true,
                 }],
+                "options": {
+                    "legend": {
+                        "showLegend": true,
+                        "displayMode": "table",
+                        "placement": "right",
+                        "calcs": [LAST],
+                        "sortBy": LAST_COLUMN,
+                        "sortDesc": false,
+                    },
+                    "tooltip": { "mode": "multi", "sort": "asc" },
+                },
             })
         })
         .collect();
