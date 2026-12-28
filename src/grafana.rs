@@ -307,7 +307,7 @@ impl Rendering for Grafana {
         let source = &provisioning.datasource;
         let address = taken(source)?;
         let drawn = files(&provisioning.dashboards)?;
-        let standing = self.standing().await.map_err(unshared)?;
+        let standing = self.standing().await.map_err(|why| unshared(&why))?;
         let presented = standing
             .datasource
             .as_deref()
@@ -340,8 +340,12 @@ impl Rendering for Grafana {
         let datasource = shaping::datasource(source, &certificate).ok_or_else(|| {
             refused("the certificate it was told to pin names nothing it is presented as")
         })?;
-        self.drawn(&drawn, &standing).await.map_err(unshared)?;
-        self.sourced(datasource).await.map_err(unshared)?;
+        self.drawn(&drawn, &standing)
+            .await
+            .map_err(|why| unshared(&why))?;
+        self.sourced(datasource)
+            .await
+            .map_err(|why| unshared(&why))?;
         self.read_again(DATASOURCES).await?;
         self.read_again(DASHBOARDS).await?;
         let gone: Vec<&str> = standing
@@ -391,7 +395,7 @@ fn files(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
 }
 
 /// A file that could not be written or read.
-fn unshared(why: Unshared) -> Failure {
+fn unshared(why: &Unshared) -> Failure {
     refused(&format!("its provisioning could not be reached: {why}"))
 }
 
