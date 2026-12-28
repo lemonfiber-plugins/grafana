@@ -1,5 +1,6 @@
 //! Every conformance recording, held to the one judge the core reads recordings with, the
-//! contracts the adapter says it speaks, and the image and version the manifest names.
+//! contracts the adapter says it speaks, the release it lists, and the image and version the
+//! manifest names.
 
 use std::path::PathBuf;
 
@@ -59,6 +60,30 @@ fn the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it() {
         ),
         Vec::<String>::new()
     );
+}
+
+#[test]
+fn the_adapter_lists_the_release_its_upstream_is_built_on_at_the_digest_the_manifest_pins() {
+    let fronted = text(&adapter(), "fronts");
+    let upstream = services()
+        .into_iter()
+        .find(|one| text(one, "id") == fronted)
+        .unwrap_or_default();
+    let built_on = upstream
+        .get("built_on")
+        .and_then(toml::Value::as_table)
+        .cloned()
+        .unwrap_or_default();
+    let listed: Vec<(String, String)> = grafana_adapter::adapter::about()
+        .releases
+        .into_iter()
+        .map(|release| (release.version, release.digest))
+        .collect();
+    assert_eq!(
+        listed,
+        [(text(&built_on, "release"), text(&upstream, "digest"))]
+    );
+    assert!(listed.iter().all(|(release, _)| !release.is_empty()));
 }
 
 #[test]
