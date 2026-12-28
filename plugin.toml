@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/87c3519dad7842ac05d38d23778be97c37424214/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/7d226b3c59011b85a93a088134563792d9fd22ec/contract/plugin-manifest.schema.json
 # Grafana as the metrics renderer, which the bundle offers and does not ship. It runs
 # lemonfiber-grafana's image, Grafana with every setting that would reach off the machine
 # turned off in it (K1-R1, OPS-R93), held inside the stack so none could reach out either.
