@@ -4,7 +4,7 @@
 use lemonfiber_ports::service::{Dashboard, Datasource};
 use serde_json::{json, Value};
 
-use super::certificate;
+use lemonfiber_pinned::certificate;
 
 /// What the datasource is named, and identified by.
 const SOURCE: &str = "lemonfiber";

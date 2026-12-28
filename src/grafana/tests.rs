@@ -245,8 +245,8 @@ async fn an_address_presenting_another_certificate_is_refused_and_nothing_writte
 #[tokio::test]
 async fn a_certificate_made_out_to_nothing_is_refused_and_nothing_written() {
     let directory = Directory::new("nameless");
-    let nameless = include_str!("certificate/nobody.pem");
-    let der = super::certificate::der(nameless).unwrap_or_default();
+    let nameless = include_str!("testing/nobody.pem");
+    let der = lemonfiber_pinned::certificate::der(nameless).unwrap_or_default();
     let mut provisioning = handed(&the_core(), &["stack"], "minted");
     provisioning.datasource.pin = lemonfiber_pinned::sha256(&der);
     let file = json!({ "datasources": [{ "secureJsonData": { "tlsCACert": nameless } }] });

@@ -3,7 +3,6 @@
 //! taken up through its administration API without restarting it. Every dashboard it holds,
 //! lemonfiber's and those an operator saved in it, is read back through its API.
 
-pub mod certificate;
 pub mod reading;
 pub mod shaping;
 

@@ -1,6 +1,9 @@
-//! The image and version the manifest names are the ones this crate publishes.
+//! Every conformance recording, held to the one judge the core reads recordings with, the
+//! contracts the adapter says it speaks, and the image and version the manifest names.
 
 use std::path::PathBuf;
+
+use lemonfiber_plugin::conformance::{unpassed, unsaid};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -39,6 +42,23 @@ fn adapter() -> toml::Table {
         .into_iter()
         .find(|one| one.contains_key("speaks"))
         .unwrap_or_default()
+}
+
+#[test]
+fn every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with() {
+    assert_eq!(unpassed(&root()), Vec::<String>::new());
+}
+
+#[test]
+fn the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it() {
+    assert_eq!(
+        unsaid(
+            &root(),
+            "grafana-adapter",
+            &grafana_adapter::adapter::about().speaks
+        ),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
