@@ -73,11 +73,13 @@ pub fn living(directory: &Directory, saved: &Value) -> Arc<Fake> {
     Fake::handing(move |asked| {
         let mut held = vec![(None, saved.clone())];
         for entry in std::fs::read_dir(&drawn).into_iter().flatten().flatten() {
+            let path = entry.path();
+            let dashboard_file = path.extension().is_some_and(|kind| kind == "json");
             let file = entry.file_name().to_string_lossy().into_owned();
-            let read = std::fs::read(entry.path())
+            let read = std::fs::read(&path)
                 .ok()
                 .and_then(|bytes| serde_json::from_slice(&bytes).ok());
-            if let (true, Some(dashboard)) = (file.ends_with(".json"), read) {
+            if let (true, Some(dashboard)) = (dashboard_file, read) {
                 held.push((Some(file), dashboard));
             }
         }
