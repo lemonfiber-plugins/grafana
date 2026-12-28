@@ -13,7 +13,7 @@ schema_version = 1
 [plugin]
 id          = "grafana"
 name        = "Grafana"
-version     = "0.19.2"
+version     = "0.20.0"
 description = "Draws what your stack's services measure of themselves, on dashboards you can add your own to"
 without_it  = "The dashboards the web surface draws, and no others"
 upstream    = "https://github.com/grafana/grafana"
