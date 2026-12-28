@@ -413,7 +413,6 @@ dependencies = [
  "lemonfiber-contract",
  "lemonfiber-fixtures",
  "lemonfiber-pinned",
- "lemonfiber-plugin",
  "lemonfiber-ports",
  "reqwest",
  "serde_json",
@@ -897,25 +896,6 @@ dependencies = [
  "rustix",
  "winapi-util",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "lemonfiber-plugin"
-version = "0.19.2"
-source = "git+https://github.com/lemonfiber/lemonfiber?rev=87c3519dad7842ac05d38d23778be97c37424214#87c3519dad7842ac05d38d23778be97c37424214"
-dependencies = [
- "lemonfiber-bundle",
- "lemonfiber-bundled",
- "lemonfiber-conformance",
- "lemonfiber-contract",
- "lemonfiber-manifest",
- "regex",
- "schemars",
- "serde",
- "serde_json",
- "thiserror",
- "toml",
- "url",
 ]
 
 [[package]]

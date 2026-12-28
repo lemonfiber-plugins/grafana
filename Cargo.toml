@@ -33,7 +33,6 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 tower = { version = "0.5", default-features = false, features = ["util"] }
 lemonfiber-fixtures = { git = "https://github.com/lemonfiber/lemonfiber", rev = "87c3519dad7842ac05d38d23778be97c37424214" }
 lemonfiber-pinned = { git = "https://github.com/lemonfiber/lemonfiber", rev = "87c3519dad7842ac05d38d23778be97c37424214", features = ["test-support"] }
-lemonfiber-plugin = { git = "https://github.com/lemonfiber/lemonfiber", rev = "87c3519dad7842ac05d38d23778be97c37424214" }
 toml = "1.1"
 tokio = { version = "1", features = ["test-util"] }
 

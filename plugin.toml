@@ -36,7 +36,7 @@ health      = { kind = "http", path = "/api/health", timeout_s = 150 }
 criticality = "enhancing"
 memory_mib  = 270
 reaches     = ""
-asks_for    = "Nothing beyond this machine. Its usage report, update checks, news feed, avatars, feedback links, external snapshots and the plugins it would install from grafana.com are turned off, and it is held inside the stack, so none of them would get out if one were turned on. The numbers it draws are kept by lemonfiber itself, on this machine and outside the stack, so installing it asks you to approve core@grafana: it may then ask lemonfiber for those numbers, with a key that opens nothing else."
+asks_for    = "Nothing beyond this machine. Its usage report, update checks, news feed, avatars, feedback links, external snapshots and the plugins it would install from grafana.com are turned off, and it is held inside the stack, so none of them would get out if one were turned on. The numbers it draws are kept by lemonfiber itself, on this machine and outside the stack, so installing it asks you to approve core@grafana: it may then ask lemonfiber for those numbers, with a key that opens nothing else. lemonfiber collects them, and answers Grafana, only while `lemonfiber hosting install metrics` keeps that running, so run it once."
 config_path = "/var/lib/grafana"
 user_mode   = "uid"
 network     = { internal = true }

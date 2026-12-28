@@ -359,15 +359,15 @@ impl Rendering for Grafana {
 /// certificate to pin.
 fn taken(source: &Datasource) -> Result<Https, Failure> {
     let address = Https::parse(&source.address)
-        .ok_or_else(|| disallowed("the datasource's address is no https address".to_owned()))?;
+        .ok_or_else(|| disallowed("the datasource's address is no https address"))?;
     if !lemonfiber_pinned::is_pin(&source.pin) {
         return Err(disallowed(
-            "the digest to pin is no SHA-256 in lower-case hexadecimal".to_owned(),
+            "the digest to pin is no SHA-256 in lower-case hexadecimal",
         ));
     }
     if !spelled_as_a_key(&source.key) {
         return Err(disallowed(
-            "the datasource's key is not spelled as a key is".to_owned(),
+            "the datasource's key is not spelled as a key is",
         ));
     }
     Ok(address)
@@ -379,14 +379,14 @@ fn files(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     let mut identified = BTreeSet::new();
     for dashboard in dashboards {
         let name = SharedName::new(&format!("{}{DRAWN}", dashboard.name))
-            .map_err(|why| disallowed(format!("a dashboard's name cannot be a file's: {why}")))?;
+            .map_err(|why| disallowed(&format!("a dashboard's name cannot be a file's: {why}")))?;
         identified.insert(shaping::identifier(&dashboard.name));
         files.insert(name.as_str().to_owned(), shaping::drawn(dashboard));
     }
     if identified.len() == dashboards.len() {
         Ok(files)
     } else {
-        Err(disallowed("two dashboards share a name".to_owned()))
+        Err(disallowed("two dashboards share a name"))
     }
 }
 
@@ -396,10 +396,10 @@ fn unshared(why: Unshared) -> Failure {
 }
 
 /// What Grafana cannot be provisioned with, saying why.
-fn disallowed(why: String) -> Failure {
+fn disallowed(detail: &str) -> Failure {
     Failure::Disallowed {
         service: SERVICE.to_owned(),
-        detail: why,
+        detail: detail.to_owned(),
     }
 }
 

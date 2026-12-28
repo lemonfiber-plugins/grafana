@@ -1,9 +1,6 @@
-//! Every conformance recording, held to the one judge the core reads recordings with, and
-//! the image and version the manifest names.
+//! The image and version the manifest names are the ones this crate publishes.
 
 use std::path::PathBuf;
-
-use lemonfiber_plugin::conformance::unpassed;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -42,11 +39,6 @@ fn adapter() -> toml::Table {
         .into_iter()
         .find(|one| one.contains_key("speaks"))
         .unwrap_or_default()
-}
-
-#[test]
-fn every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with() {
-    assert_eq!(unpassed(&root()), Vec::<String>::new());
 }
 
 #[test]

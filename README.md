@@ -13,6 +13,9 @@ crate built on the core's adapter kit, into the image `ghcr.io/lemonfiber-plugin
 - **The dashboards lemonfiber makes are in the folder `lemonfiber`** and cannot be changed
   in Grafana. lemonfiber writes them again when your stack changes. Save a dashboard of
   your own beside them; lemonfiber leaves it alone, and names it as one it did not make.
+- **Run `lemonfiber hosting install metrics` once.** That keeps lemonfiber collecting the
+  numbers and answering Grafana, with no window open. Without it Grafana has nothing to
+  draw.
 - **You sign in as `admin`** with the password lemonfiber makes at install. Nobody sees
   anything without signing in. Change that password in Grafana and lemonfiber can no
   longer keep its dashboards up to date.
