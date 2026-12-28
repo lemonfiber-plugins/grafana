@@ -57,6 +57,25 @@ fn a_dashboard_is_drawn_a_panel_a_query_two_abreast_from_lemonfiber_s_datasource
 }
 
 #[test]
+fn a_panel_lists_its_lines_beside_it_by_what_tells_them_apart_the_lowest_last_value_first() {
+    let file = read(&drawn(&Dashboard {
+        name: "gatus".to_owned(),
+        title: "Gatus".to_owned(),
+        panels: vec![Panel {
+            title: "Results".to_owned(),
+            query: "max by (name) (gatus_results_endpoint_success)".to_owned(),
+        }],
+    }));
+
+    let panel = |at: &str| file.pointer(&format!("/panels/0/{at}")).cloned();
+    assert_eq!(panel("targets/0/legendFormat"), Some(json!("__auto")));
+    assert_eq!(panel("options/legend/displayMode"), Some(json!("table")));
+    assert_eq!(panel("options/legend/calcs"), Some(json!(["lastNotNull"])));
+    assert_eq!(panel("options/legend/sortBy"), Some(json!("Last *")));
+    assert_eq!(panel("options/legend/sortDesc"), Some(json!(false)));
+}
+
+#[test]
 fn a_name_grafana_takes_identifies_its_dashboard_and_any_other_by_its_digest() {
     let longest = "a".repeat(40);
     for taken in ["stack", "cross-seed", "a_b", longest.as_str()] {
