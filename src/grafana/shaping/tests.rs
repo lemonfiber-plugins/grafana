@@ -2,10 +2,10 @@ use lemonfiber_ports::service::{Dashboard, Datasource, Panel};
 use serde_json::{json, Value};
 
 use super::{certificate_in, datasource, drawn, identifier};
-use crate::grafana::certificate::der;
+use lemonfiber_pinned::certificate::der;
 
-const LOCALHOST: &str = include_str!("../certificate/localhost.pem");
-const NOBODY: &str = include_str!("../certificate/nobody.pem");
+const LOCALHOST: &str = include_str!("../testing/localhost.pem");
+const NOBODY: &str = include_str!("../testing/nobody.pem");
 
 fn read(bytes: &[u8]) -> Value {
     serde_json::from_slice(bytes).unwrap_or_default()

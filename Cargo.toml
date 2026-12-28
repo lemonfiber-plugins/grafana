@@ -16,14 +16,13 @@ path = "src/main.rs"
 [dependencies]
 async-trait = "0.1"
 base64 = "0.23"
-lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec" }
-lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec" }
-lemonfiber-pinned = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec" }
-lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec" }
+lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
+lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
+lemonfiber-pinned = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
+lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
 reqwest = { version = "0.13", default-features = false }
 serde_json = "1"
 tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "time"] }
-x509-parser = "0.18"
 
 [build-dependencies]
 toml = "1.1"
@@ -31,8 +30,9 @@ toml = "1.1"
 [dev-dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
-lemonfiber-fixtures = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec" }
-lemonfiber-pinned = { git = "https://github.com/lemonfiber/lemonfiber", rev = "7d226b3c59011b85a93a088134563792d9fd22ec", features = ["test-support"] }
+lemonfiber-fixtures = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
+lemonfiber-pinned = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58", features = ["test-support"] }
+lemonfiber-plugin = { git = "https://github.com/lemonfiber/lemonfiber", rev = "20dd08267a75753ba909dbf210673da74a1ccf58" }
 toml = "1.1"
 tokio = { version = "1", features = ["test-util"] }
 

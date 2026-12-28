@@ -39,6 +39,9 @@ the core at the commit `Cargo.toml` pins, into the image the `Dockerfile` builds
   every `$` is written `$$`.
 - **Grafana takes a change up without restarting**, through its administration API, and
   `provision` answers once Grafana holds the dashboards.
+- **Recordings are taken, never written by hand**, with `lemonfiber plugin record`: each
+  proof's under `recordings/`, each case of the contract's under `conformance/`. The
+  `recordings` job takes every one again with the adapter built from the tree.
 - **No `unwrap`, `expect`, `panic` or indexing** outside tests. The lints in `Cargo.toml`
   are the core's.
 - **The core's crates move with the train.** The `rev` in `Cargo.toml` is the core commit
