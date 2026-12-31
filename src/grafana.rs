@@ -335,7 +335,10 @@ impl Rendering for Grafana {
         let source = &provisioning.datasource;
         let address = taken(source)?;
         let drawn = files(&provisioning.dashboards)?;
-        let standing = self.standing().await.map_err(|why| unshared(&why))?;
+        let standing = self
+            .standing()
+            .await
+            .map_err(|why| unshared("what it was provisioned with before", &why))?;
         let presented = standing
             .datasource
             .as_deref()
@@ -367,10 +370,10 @@ impl Rendering for Grafana {
         })?;
         self.drawn(&drawn, &standing)
             .await
-            .map_err(|why| unshared(&why))?;
+            .map_err(|why| unshared("a dashboard's file", &why))?;
         self.sourced(datasource)
             .await
-            .map_err(|why| unshared(&why))?;
+            .map_err(|why| unshared(DATASOURCE, &why))?;
         self.read_again(DATASOURCES).await?;
         self.read_again(DASHBOARDS).await?;
         let gone: Vec<&str> = standing
@@ -458,11 +461,11 @@ fn unavailable() -> Failure {
     }
 }
 
-/// A file that could not be written or read.
-fn unshared(why: &Unshared) -> Failure {
+/// `file` of its provisioning, which could not be written or read.
+fn unshared(file: &'static str, why: &Unshared) -> Failure {
     refused_saying(&[
         Part::Own("its provisioning could not be reached: "),
-        Part::Unshared(why),
+        Part::Unshared(file, why),
     ])
 }
 

@@ -502,12 +502,12 @@ async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_by_n
     assert!(std::fs::remove_dir(&dashboards).is_ok());
     assert_eq!(
         detail(grafana.provision(&provisioning).await),
-        "its provisioning could not be reached: stack.json could not be reached: its directory is not there"
+        "its provisioning could not be reached: a dashboard's file could not be reached: its directory is not there"
     );
     assert!(std::os::unix::fs::symlink("/tmp", &dashboards).is_ok());
     assert_eq!(
         detail(grafana.provision(&provisioning).await),
-        "its provisioning could not be reached: dashboards is a link or not a plain file"
+        "its provisioning could not be reached: what it was provisioned with before is a link or not a plain file"
     );
     assert!(std::fs::remove_file(&dashboards).is_ok());
     assert!(std::fs::create_dir(&dashboards).is_ok());
