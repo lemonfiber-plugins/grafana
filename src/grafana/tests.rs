@@ -294,7 +294,7 @@ async fn what_grafana_cannot_be_provisioned_with_is_disallowed() {
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("../out")]),
-            "a dashboard's name cannot be a file's",
+            "no file can be named after the dashboard \"../out\"",
         ),
         (
             with(|one| one.dashboards = vec![a_dashboard("stack"), a_dashboard("stack")]),
@@ -326,11 +326,11 @@ async fn grafana_not_answering_refusing_the_account_or_answering_unreadably_says
     }
     assert_eq!(
         detail(asked(Fake::always(Answer::reply(500, ""))).await),
-        "it answered with an error where it was asked what it holds"
+        "it answered 500 asked what it holds"
     );
     assert_eq!(
         detail(asked(Fake::always(Answer::reply(200, "<html>"))).await),
-        "it answered unreadably where it was asked what it holds"
+        "it answered unreadably asked what it holds"
     );
 
     let unkeyed = Grafana::new(
@@ -456,7 +456,7 @@ async fn a_reload_grafana_refuses_and_dashboards_it_never_takes_up_are_said() {
                 .provision(&provisioning)
                 .await
         ),
-        "it did not read its provisioning again when it was asked to"
+        "it answered 500 asked to read its datasources again"
     );
 
     tokio::time::pause();
@@ -493,7 +493,7 @@ async fn a_reload_grafana_refuses_and_dashboards_it_never_takes_up_are_said() {
 }
 
 #[tokio::test]
-async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_saying_which() {
+async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_by_name() {
     let directory = Directory::new("unreached");
     let core = the_core();
     let provisioning = handed(&core, &["stack"], "minted");
@@ -502,18 +502,18 @@ async fn a_provisioning_directory_that_is_not_there_or_is_a_link_is_refused_sayi
     assert!(std::fs::remove_dir(&dashboards).is_ok());
     assert_eq!(
         detail(grafana.provision(&provisioning).await),
-        "its provisioning could not be read or written"
+        "its provisioning could not be reached: stack.json could not be reached: its directory is not there"
     );
     assert!(std::os::unix::fs::symlink("/tmp", &dashboards).is_ok());
     assert_eq!(
         detail(grafana.provision(&provisioning).await),
-        "a file or directory of its provisioning is a link or not a plain file"
+        "its provisioning could not be reached: dashboards is a link or not a plain file"
     );
     assert!(std::fs::remove_file(&dashboards).is_ok());
     assert!(std::fs::create_dir(&dashboards).is_ok());
     assert!(std::fs::remove_dir(directory.provisioning("datasources")).is_ok());
     assert_eq!(
         detail(grafana.provision(&provisioning).await),
-        "its provisioning could not be read or written"
+        "its provisioning could not be reached: lemonfiber.yaml could not be reached: its directory is not there"
     );
 }
