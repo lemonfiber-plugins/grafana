@@ -422,7 +422,9 @@ fn judged(answer: &Result<Response, Failure>) -> Judged {
 /// What an account not presented comes to.
 fn unpresented(why: Held) -> Failure {
     match why {
-        Held::Refused => unauthorised(),
+        Held::Refused => Failure::Remembered {
+            service: SERVICE.to_owned(),
+        },
         Held::Shut | Held::TooOften => unavailable(),
     }
 }

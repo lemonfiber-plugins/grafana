@@ -355,12 +355,14 @@ async fn a_password_grafana_refused_is_not_presented_to_it_again() {
     let fake = Fake::always(Answer::reply(401, ""));
     let grafana = directory.grafana(Arc::clone(&fake) as _);
 
-    for _ in 0..2 {
-        assert!(matches!(
-            grafana.dashboards().await,
-            Err(Failure::Unauthorised { .. })
-        ));
-    }
+    assert!(matches!(
+        grafana.dashboards().await,
+        Err(Failure::Unauthorised { .. })
+    ));
+    assert!(matches!(
+        grafana.dashboards().await,
+        Err(Failure::Remembered { .. })
+    ));
 
     assert_eq!(fake.requests().len(), 1);
 }
@@ -374,12 +376,14 @@ async fn a_refused_password_is_presented_once_more_after_grafana_was_away() {
 
     assert!(grafana.dashboards().await.is_err());
     assert!(!grafana.answers().await);
-    for _ in 0..2 {
-        assert!(matches!(
-            grafana.dashboards().await,
-            Err(Failure::Unauthorised { .. })
-        ));
-    }
+    assert!(matches!(
+        grafana.dashboards().await,
+        Err(Failure::Unauthorised { .. })
+    ));
+    assert!(matches!(
+        grafana.dashboards().await,
+        Err(Failure::Remembered { .. })
+    ));
 
     assert_eq!(fake.requests().len(), 3);
 }
@@ -404,10 +408,10 @@ async fn what_says_nothing_against_the_password_leaves_it_to_be_presented_again(
 }
 
 #[test]
-fn a_password_held_back_is_refused_where_grafana_refused_it_and_not_answered_otherwise() {
+fn a_password_held_back_is_refused_from_memory_or_not_answered() {
     assert!(matches!(
         unpresented(Held::Refused),
-        Failure::Unauthorised { .. }
+        Failure::Remembered { .. }
     ));
     for held in [Held::Shut, Held::TooOften] {
         assert!(matches!(unpresented(held), Failure::Unavailable { .. }));
