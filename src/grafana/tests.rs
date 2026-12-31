@@ -1,6 +1,7 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::sync::Arc;
 
+use lemonfiber_adapter_kit::signing::Held;
 use lemonfiber_fixtures::http::{Answer, Fake};
 use lemonfiber_pinned::fake::{tls, Served};
 use lemonfiber_ports::http::Method;
@@ -10,7 +11,7 @@ use lemonfiber_ports::service::{
 use serde_json::{json, Value};
 
 use super::testing::{a_password, answered, living, Directory, AT};
-use super::Grafana;
+use super::{unpresented, Grafana};
 
 /// The core's query endpoint, presenting a certificate made for one test.
 fn the_core() -> Served {
@@ -346,6 +347,71 @@ async fn grafana_not_answering_refusing_the_account_or_answering_unreadably_says
         )),
     );
     assert!(detail(unkeyed.dashboards().await).starts_with("upstream.json could not be read"));
+}
+
+#[tokio::test]
+async fn a_password_grafana_refused_is_not_presented_to_it_again() {
+    let directory = Directory::new("refused");
+    let fake = Fake::always(Answer::reply(401, ""));
+    let grafana = directory.grafana(Arc::clone(&fake) as _);
+
+    for _ in 0..2 {
+        assert!(matches!(
+            grafana.dashboards().await,
+            Err(Failure::Unauthorised { .. })
+        ));
+    }
+
+    assert_eq!(fake.requests().len(), 1);
+}
+
+#[tokio::test]
+async fn a_refused_password_is_presented_once_more_after_grafana_was_away() {
+    let directory = Directory::new("away");
+    let refusing = || Answer::reply(401, "");
+    let fake = Fake::in_turn(vec![refusing(), Answer::unreached("refused"), refusing()]);
+    let grafana = directory.grafana(Arc::clone(&fake) as _);
+
+    assert!(grafana.dashboards().await.is_err());
+    assert!(!grafana.answers().await);
+    for _ in 0..2 {
+        assert!(matches!(
+            grafana.dashboards().await,
+            Err(Failure::Unauthorised { .. })
+        ));
+    }
+
+    assert_eq!(fake.requests().len(), 3);
+}
+
+#[tokio::test]
+async fn what_says_nothing_against_the_password_leaves_it_to_be_presented_again() {
+    let directory = Directory::new("presented-again");
+    for answer in [
+        Answer::unreached("refused"),
+        Answer::reply(403, ""),
+        Answer::reply(500, ""),
+    ] {
+        let fake = Fake::always(answer);
+        let grafana = directory.grafana(Arc::clone(&fake) as _);
+
+        for _ in 0..2 {
+            assert!(grafana.dashboards().await.is_err());
+        }
+
+        assert_eq!(fake.requests().len(), 2);
+    }
+}
+
+#[test]
+fn a_password_held_back_is_refused_where_grafana_refused_it_and_not_answered_otherwise() {
+    assert!(matches!(
+        unpresented(Held::Refused),
+        Failure::Unauthorised { .. }
+    ));
+    for held in [Held::Shut, Held::TooOften] {
+        assert!(matches!(unpresented(held), Failure::Unavailable { .. }));
+    }
 }
 
 #[tokio::test]

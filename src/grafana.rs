@@ -18,6 +18,7 @@ use async_trait::async_trait;
 use base64::Engine as _;
 use lemonfiber_adapter_kit::credential::{spelled_as_a_key, Holding};
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
+use lemonfiber_adapter_kit::signing::{Held, Judged, Limits, Signing};
 use lemonfiber_pinned::Https;
 use lemonfiber_ports::http::{Http, Method, Request, Response};
 use lemonfiber_ports::service::{Dashboard, Datasource, Failure, Handed, Provisioning, Rendering};
@@ -65,12 +66,23 @@ const HELD_WITHIN: Duration = Duration::from_secs(10);
 /// How long between the asks whether it does.
 const ASKED_EVERY: Duration = Duration::from_millis(500);
 
+/// When Grafana shuts an account out: at five wrong passwords within five minutes, each
+/// counted here for twice as long.
+const SHUTS_OUT: Limits = Limits {
+    shuts_out_at: 5,
+    counts_for: Some(Duration::from_secs(10 * 60)),
+    at_once: 3,
+    shut_for: Duration::from_secs(60),
+    rates: &[],
+};
+
 /// Grafana, as the adapter reaches it.
 pub struct Grafana {
     http: Arc<dyn Http>,
     at: String,
     shared: Shared,
     password: Arc<dyn Holding>,
+    signing: Signing,
 }
 
 /// The files of the provisioning directory that are lemonfiber's, as they stand.
@@ -91,18 +103,22 @@ impl Grafana {
             at,
             shared: Shared::at(shared),
             password,
+            signing: Signing::new(SHUTS_OUT),
         }
     }
 
-    /// Whether Grafana answers that it and its database are up.
+    /// Whether Grafana answers that it and its database are up. Where it does not answer, a
+    /// password it refused may be presented to it once more.
     pub async fn answers(&self) -> bool {
-        self.sent(Method::Get, HEALTH, Vec::new())
-            .await
-            .is_ok_and(|answer| {
-                answer.is_success()
-                    && serde_json::from_str::<Value>(&answer.body)
-                        .is_ok_and(|said| said.get("database").and_then(Value::as_str) == Some(OK))
-            })
+        let answered = self.sent(Method::Get, HEALTH, Vec::new()).await;
+        if answered.is_err() {
+            self.signing.away();
+        }
+        answered.is_ok_and(|answer| {
+            answer.is_success()
+                && serde_json::from_str::<Value>(&answer.body)
+                    .is_ok_and(|said| said.get("database").and_then(Value::as_str) == Some(OK))
+        })
     }
 
     /// Ask Grafana `method` at `path` with `headers`; unavailable where nothing answered.
@@ -122,28 +138,27 @@ impl Grafana {
                 deadline: Some(PATIENCE),
             })
             .await
-            .map_err(|_| Failure::Unavailable {
-                service: SERVICE.to_owned(),
-            })
+            .map_err(|_| unavailable())
     }
 
     /// Ask Grafana `method` at `path` as its administrator, refused where it takes the
-    /// account for nobody's.
+    /// account for nobody's. A password it refused is not presented to it again by itself.
     async fn asked(&self, method: Method, path: &str) -> Result<Response, Failure> {
         let password = self.password.key().map_err(|why| refused(&why))?;
         let account =
             base64::engine::general_purpose::STANDARD.encode(format!("{ADMINISTRATOR}:{password}"));
+        let sending = self.sent(
+            method,
+            path,
+            vec![("Authorization".to_owned(), format!("Basic {account}"))],
+        );
         let answer = self
-            .sent(
-                method,
-                path,
-                vec![("Authorization".to_owned(), format!("Basic {account}"))],
-            )
-            .await?;
+            .signing
+            .presenting(&[ADMINISTRATOR, &password], sending, judged)
+            .await
+            .map_err(unpresented)??;
         match answer.status {
-            401 | 403 => Err(Failure::Unauthorised {
-                service: SERVICE.to_owned(),
-            }),
+            401 | 403 => Err(unauthorised()),
             _ => Ok(answer),
         }
     }
@@ -390,6 +405,39 @@ fn files(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
         Ok(files)
     } else {
         Err(disallowed("two dashboards share a name"))
+    }
+}
+
+/// What `answer` says of the account it was asked under: 403 is one Grafana knows, which may
+/// not do what was asked.
+fn judged(answer: &Result<Response, Failure>) -> Judged {
+    match answer {
+        Err(_) => Judged::Away,
+        Ok(answer) if answer.status == 401 => Judged::Refused,
+        Ok(answer) if answer.is_success() => Judged::Taken,
+        Ok(_) => Judged::Nothing,
+    }
+}
+
+/// What an account not presented comes to.
+fn unpresented(why: Held) -> Failure {
+    match why {
+        Held::Refused => unauthorised(),
+        Held::Shut | Held::TooOften => unavailable(),
+    }
+}
+
+/// Grafana taking the administrator's account for nobody's.
+fn unauthorised() -> Failure {
+    Failure::Unauthorised {
+        service: SERVICE.to_owned(),
+    }
+}
+
+/// Grafana not answering.
+fn unavailable() -> Failure {
+    Failure::Unavailable {
+        service: SERVICE.to_owned(),
     }
 }
 
