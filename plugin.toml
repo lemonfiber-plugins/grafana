@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/5932992a7ee1dd9a23c1fc56a5581ddc1d3cd61a/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/40276df1bf7b7b35db7055c8a9e5ca4a3f33619d/contract/plugin-manifest.schema.json
 # Grafana as the metrics renderer, which the bundle offers and does not ship. It runs
 # lemonfiber-grafana's image, Grafana with every setting that would reach off the machine
 # turned off in it (K1-R1, OPS-R93), held inside the stack so none could reach out either.
@@ -63,6 +63,12 @@ fronts        = "grafana"
 shares_config = "/grafana"
 posture       = "confined"
 upstream      = { password = { secret = "admin-password" } }
+
+[service.offers."metrics.render@1"]
+operations = [
+  "dashboards",
+  "provision",
+]
 
 [[secret]]
 id     = "admin-password"

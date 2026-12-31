@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
+use lemonfiber_adapter_kit::testing::unborne;
 use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use lemonfiber_fixtures::http::{Answer, Fake};
 use tower::ServiceExt as _;
@@ -48,6 +49,17 @@ fn it_speaks_the_render_contract_and_names_the_release_its_recordings_were_taken
             .map(|release| (release.version.as_str(), release.digest.as_str()))
             .collect::<Vec<_>>(),
         [(RELEASE, DIGEST)]
+    );
+}
+
+#[tokio::test]
+async fn it_answers_every_operation_it_says_it_offers_and_no_other() {
+    let directory = Directory::new("offers");
+    let grafana = Arc::new(directory.grafana(Fake::silent()));
+
+    assert_eq!(
+        unborne(&kit(a_key(), grafana), &[]).await,
+        Vec::<String>::new()
     );
 }
 
