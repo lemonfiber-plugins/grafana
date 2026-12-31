@@ -1,15 +1,18 @@
 # What this repository implements, one row per requirement (OPS-R74).
 #
-# `done` means the requirement is met in full by what is here, `partial` that this
-# repository holds its part and the rest lives elsewhere, `open` that nothing here
-# meets it yet. The release gate and the no-stubs gate read this file; a pull
-# request that changes whether a requirement is met changes its row.
+# `done` means this repository's share of the requirement is finished, `partial` that
+# its share is started and not finished, `open` that nothing here meets it yet. A
+# requirement is met only where a searched repository records it `done` and none
+# records it `partial` or `open` (ADR-0065). The release gate and the no-stubs gate
+# read this file; a pull request that changes whether a requirement is met changes its
+# row.
 #
 # The contract `metrics.render@1` is the core's; this adapter fills it in front of Grafana.
 
 requirement = [
   { id = "ARCH-R548", state = "done", evidence = ["src/grafana.rs", "src/grafana/shaping.rs", "src/grafana/tests.rs::it_is_provisioned_owner_only_reads_it_again_and_holds_it_beside_what_was_saved", "src/grafana/tests.rs::an_address_presenting_another_certificate_is_refused_and_nothing_written", "src/grafana/shaping/tests.rs::the_datasource_trusts_the_one_certificate_and_no_dollar_is_read_as_a_variable", "tests/conformance.rs::every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with"] },
   { id = "ARCH-R988", state = "done", evidence = ["tests/conformance.rs::every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with", "tests/conformance.rs::the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it"] },
+  { id = "ARCH-R1134", state = "partial", evidence = ["src/grafana.rs", "src/grafana/tests.rs::a_password_grafana_refused_is_not_presented_to_it_again", "src/grafana/tests.rs::a_refused_password_is_presented_once_more_after_grafana_was_away"] },
   { id = "K1-R1", state = "done", evidence = ["plugin.toml::internal = true", "plugin.toml::grafana.guarded"] },
   { id = "K1-R4", state = "done", evidence = ["config/grafana/provisioning/dashboards/lemonfiber.yaml::allowUiUpdates: false", "src/grafana.rs", "src/grafana/tests.rs::what_it_already_holds_is_unchanged_and_a_dashboard_no_longer_generated_is_taken_away", "src/grafana/reading/tests.rs::every_query_is_read_those_folded_in_a_row_too_and_a_saved_one_is_named_by_its_title"] },
 ]
