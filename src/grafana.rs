@@ -17,6 +17,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use base64::Engine as _;
 use lemonfiber_adapter_kit::credential::{spelled_as_a_key, Holding};
+use lemonfiber_adapter_kit::guarding::own;
+use lemonfiber_adapter_kit::presented;
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
 use lemonfiber_adapter_kit::signing::{Held, Judged, Limits, Signing};
 use lemonfiber_pinned::Https;
@@ -144,9 +146,13 @@ impl Grafana {
     /// Ask Grafana `method` at `path` as its administrator, refused where it takes the
     /// account for nobody's. A password it refused is not presented to it again by itself.
     async fn asked(&self, method: Method, path: &str) -> Result<Response, Failure> {
-        let password = self.password.key().map_err(|why| refused(&why))?;
+        let password = self
+            .password
+            .key()
+            .map_err(|_| refused("the password lemonfiber wrote for it could not be read"))?;
         let account =
             base64::engine::general_purpose::STANDARD.encode(format!("{ADMINISTRATOR}:{password}"));
+        presented(&account);
         let sending = self.sent(
             method,
             path,
@@ -170,11 +176,13 @@ impl Grafana {
             return Ok(None);
         }
         if !answer.is_success() {
-            return Err(refused(&format!("it answered {} at {path}", answer.status)));
+            return Err(refused(
+                "it answered with an error where it was asked what it holds",
+            ));
         }
         serde_json::from_str(&answer.body)
             .map(Some)
-            .map_err(|_| refused(&format!("it answered unreadably at {path}")))
+            .map_err(|_| refused("it answered unreadably where it was asked what it holds"))
     }
 
     /// The identifier of every dashboard Grafana holds, in the order it lists them.
@@ -282,10 +290,9 @@ impl Grafana {
         if answer.is_success() {
             Ok(())
         } else {
-            Err(refused(&format!(
-                "it answered {} asked to read its {kind} again",
-                answer.status
-            )))
+            Err(refused(
+                "it did not read its provisioning again when it was asked to",
+            ))
         }
     }
 
@@ -301,10 +308,9 @@ impl Grafana {
                 return Ok(());
             }
             if started.elapsed() >= HELD_WITHIN {
-                return Err(refused(&format!(
-                    "it did not take up the dashboards it was provisioned with within {} seconds",
-                    HELD_WITHIN.as_secs()
-                )));
+                return Err(refused(
+                    "it did not take up the dashboards it was provisioned with within 10 seconds",
+                ));
             }
             tokio::time::sleep(ASKED_EVERY).await;
         }
@@ -345,10 +351,7 @@ impl Rendering for Grafana {
             None => lemonfiber_pinned::presented(&address, &source.pin, PATIENCE)
                 .await
                 .ok_or_else(|| {
-                    refused(&format!(
-                        "{} does not present the certificate it was told to pin",
-                        source.address
-                    ))
+                    refused("the datasource's address does not present the certificate it was told to pin")
                 })?,
         };
         let datasource = shaping::datasource(source, &certificate).ok_or_else(|| {
@@ -397,7 +400,7 @@ fn files(dashboards: &[Dashboard]) -> Result<BTreeMap<String, Vec<u8>>, Failure>
     let mut identified = BTreeSet::new();
     for dashboard in dashboards {
         let name = SharedName::new(&format!("{}{DRAWN}", dashboard.name))
-            .map_err(|why| disallowed(&format!("a dashboard's name cannot be a file's: {why}")))?;
+            .map_err(|_| disallowed("a dashboard's name cannot be a file's"))?;
         identified.insert(shaping::identifier(&dashboard.name));
         files.insert(name.as_str().to_owned(), shaping::drawn(dashboard));
     }
@@ -445,22 +448,29 @@ fn unavailable() -> Failure {
 
 /// A file that could not be written or read.
 fn unshared(why: &Unshared) -> Failure {
-    refused(&format!("its provisioning could not be reached: {why}"))
+    refused(match why {
+        Unshared::Linked(_) | Unshared::Named(_) => {
+            "a file or directory of its provisioning is a link or not a plain file"
+        }
+        Unshared::Failed(..) | Unshared::Large(_) => {
+            "its provisioning could not be read or written"
+        }
+    })
 }
 
-/// What Grafana cannot be provisioned with, saying why.
-fn disallowed(detail: &str) -> Failure {
+/// What Grafana cannot be provisioned with, for `why`, a sentence of the adapter's own.
+fn disallowed(why: &'static str) -> Failure {
     Failure::Disallowed {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(why),
     }
 }
 
-/// A refusal saying `detail`.
-fn refused(detail: &str) -> Failure {
+/// A refusal for `why`, a sentence of the adapter's own.
+fn refused(why: &'static str) -> Failure {
     Failure::Refused {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(why),
     }
 }
 
